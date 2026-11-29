@@ -48,7 +48,7 @@
           const x0 = p.x + (m.index / str.length) * p.w;
           const x1 = p.x + ((m.index + m[0].length) / str.length) * p.w;
           // Gabungkan dengan token sebelumnya bila jaraknya sangat rapat (PDF yang menulis per karakter).
-          if (prev && m.index === 0 && x0 - prev.x1 < p.h * 0.12 && !/\s$/.test(prev.srcEnd || '')) {
+          if (prev && m.index === 0 && x0 - prev.x1 < p.h * 0.12 && x0 - prev.x1 > -p.h * 0.25 && !/\s$/.test(prev.srcEnd || '')) {
             prev.t += m[0];
             prev.x1 = x1;
           } else {

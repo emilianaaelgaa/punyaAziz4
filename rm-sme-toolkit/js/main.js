@@ -38,7 +38,7 @@
     }
     $$('#tabs button').forEach((b) => b.addEventListener('click', () => show(b.dataset.page)));
     $$('[data-goto]').forEach((c) => c.addEventListener('click', () => show(c.dataset.goto)));
-    ['statement', 'reminder', 'docgen', 'analysis', 'calculator', 'legal', 'settings'].forEach((m) => {
+    ['statement', 'reminder', 'docgen', 'analysis', 'calculator', 'legal', 'screening', 'slik', 'settings'].forEach((m) => {
       try { App.modules[m].init(); } catch (e) { console.error('Gagal memulai modul ' + m, e); }
     });
     App.modules.home.refresh();

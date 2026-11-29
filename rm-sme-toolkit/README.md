@@ -13,6 +13,9 @@ Tidak perlu instalasi, hak admin, Python, server, maupun koneksi internet. Semua
 | 5 | **Ekstraksi Legalitas** | Mengambil NIB, NPWP, nomor/tanggal akta, notaris, SK Kemenkumham, KBLI, pengurus, dan komposisi saham dari PDF atau foto (OCR offline). |
 | 6 | **Analisa Keuangan & Rasio Kredit** | Membaca laporan keuangan (PDF, PDF scan, foto, Excel) secara otomatis, lalu menilai 25+ rasio kredit dengan acuan yang bisa diatur. Juga menghitung proforma setelah fasilitas baru (DSCR, ICR, DER, Debt/EBITDA, LTV) dan membandingkan omzet rekening koran dengan penjualan di laporan keuangan. |
 
+| 7 | **Pre-screening** | Mencocokkan nama dan NIK dengan **DTTOT PPATK** (offline, tahan salah ketik), lalu membuka hasil pencarian **SIPP 23 PN se-Sulawesi Selatan** (Makassar, Maros, dll.), **Direktori Putusan MA**, dan **OSS** (NIB) di tab baru dengan kata kunci terisi. Hasilnya diekspor sebagai bukti pengecekan (Excel). |
+| 8 | **Rekap SLIK** | Membaca iDeb SLIK OJK (PDF) dan merekap fasilitas, kolektibilitas 24 bulan, tunggakan, agunan, dan penjamin ke Excel. Diproses offline dan **tidak disimpan**. |
+
 Modul saling terhubung. Hasil modul 1 dan 5 bisa dikirim ke modul 3 dengan tombol **"Kirim ke Generator NAK"**.
 Modul 3 dan 6 memakai profil debitur yang sama, sehingga hasil penilaian rasio otomatis masuk ke dokumen NAK.
 
@@ -77,6 +80,29 @@ Browser yang sudah diuji: Chromium/Edge/Chrome versi terbaru. Firefox kemungkina
   ICR ≥ 1,5x, Debt/EBITDA ≤ 4x, LTV ≤ 80%). Semua acuan bisa diubah di *Pengaturan → Acuan rasio penilaian kredit*.
 - Untuk laporan interim (mis. Januari–Juni), isi jumlah bulan agar rasio disetahunkan.
 
+### Modul 7 — Pre-screening (DTTOT, SIPP, OSS, Putusan MA)
+- Isi nama debitur dan nama pengurus/pemilik/penjamin (satu per baris), NIK (opsional), dan NIB (opsional), lalu klik **Periksa**.
+- **DTTOT:** dicocokkan secara offline terhadap file EXCEL resmi PPATK. Daftar bawaan aplikasi adalah versi 25 November 2026 (527 entri).
+  Pencocokan memakai semua alias dan tahan salah ketik; NIK dicocokkan persis. Hasilnya: ✓ tidak ditemukan, ⚠ nama mirip (perlu verifikasi), atau ✗ cocok kuat (eskalasi ke unit kepatuhan).
+  **Perbarui berkala:** buka [halaman DTTOT PPATK](https://www.ppatk.go.id/dalam_negeri/read/1400/daftar-terduga-teroris-dan-organisasi-teroris-dttot.html),
+  klik "EXCEL", lalu klik *Impor file EXCEL terbaru*.
+- **SIPP:** pilih PN (bawaan: Makassar & Maros; tersedia 23 PN se-wilayah PT Makassar). Tombol nama PN membuka hasil pencarian perkara di tab baru,
+  sama seperti tombol "Cari" di situs SIPP. Beberapa situs SIPP (mis. Makassar, Maros, Sungguminasa, Parepare, Palopo) memasang verifikasi "bukan robot".
+  Selesaikan sekali di browser, lalu klik tombolnya lagi. PN Makassar juga mencakup Pengadilan Niaga (pailit/PKPU), Tipikor, dan PHI se-Sulsel.
+- **OSS:** pencarian publik OSS hanya berdasarkan **nomor NIB** (bukan nama) dan memakai captcha. Aplikasi memeriksa format NIB, menyalinnya,
+  dan membuka OSS; tempel di kotak "Pencarian NIB" di bagian bawah halaman.
+- **Direktori Putusan MA:** tautan pencarian nama (nasional) untuk putusan yang sudah dipublikasikan.
+- **Bukti:** pilih hasil tiap sumber di tabel "Catatan hasil", lalu klik *Ekspor Excel bukti* untuk lampiran pre-screening (berisi waktu cek dan tautan).
+
+### Modul 8 — Rekap SLIK
+- Unggah satu atau beberapa iDeb (PDF), misalnya debitur dan para pengurus/penjamin. Aplikasi tidak mengambil SLIK sendiri; Anda yang mengunduhnya dari sistem SLIK.
+- Hasil Excel berisi sheet **Ringkasan** (total plafon & baki debet aktif, tunggakan, kol saat ini, kol terburuk 12/24 bulan, catatan risiko),
+  **Fasilitas** (satu baris per fasilitas, 40+ kolom), **Riwayat Kolektibilitas** (24 bulan), **Agunan**, dan **Penjamin**.
+- *Kirim estimasi kewajiban ke tab 6* mengisi "kewajiban bank existing per tahun" untuk perhitungan DSCR. Fasilitas modal kerja dihitung bunganya saja
+  (umumnya revolving), fasilitas lain memakai anuitas sisa tenor. Ini estimasi; cocokkan dengan jadwal angsuran sebenarnya.
+- iDeb bersifat **RAHASIA**. Data iDeb hanya ada di memori selama halaman terbuka, tidak disimpan di browser, dan hilang saat halaman ditutup.
+- Pembaca disusun dari format contoh resmi "Informasi Debitur" OJK. Bila ada iDeb yang kolomnya tidak terbaca, catatannya muncul di kolom "Catatan".
+
 ### Modul 4 — Kalkulator
 - Plafon indikatif = nilai **terkecil** dari: kemampuan bayar (DSCR), agunan (nilai × LTV), dan kebutuhan modal kerja (khusus KMK).
 - Parameter DSCR minimum, LTV per jenis agunan, porsi pembiayaan, dan pembulatan bisa diatur di **Pengaturan**.
@@ -93,6 +119,8 @@ Browser yang sudah diuji: Chromium/Edge/Chrome versi terbaru. Firefox kemungkina
 
 ## Keamanan data
 
+- **Satu pengecualian yang disengaja:** tombol pencarian di tab Pre-screening (SIPP, OSS, Putusan MA) membuka situs resmi di **tab baru** dengan kata kunci nama,
+  dan hanya saat Anda klik. Form hanya boleh dikirim ke 23 alamat SIPP PN se-Sulsel (dibatasi CSP `form-action`). Pencocokan DTTOT tetap offline.
 - **Koneksi keluar diblokir di level browser.** `index.html` memasang *Content-Security-Policy* `connect-src blob: data:`
   sehingga fetch/XHR/WebSocket/beacon ke alamat mana pun ditolak sebelum keluar dari laptop. Mesin OCR juga berjalan di
   dalam worker yang semua akses jaringannya dimatikan. Klik lencana **🔒 Offline** untuk menjalankan uji isolasi jaringan.
@@ -138,6 +166,8 @@ node tools/build-ocr-engine.js ./node_modules   # vendor/ocr-engine.js (worker +
 python3 tools/build-templates.py                # templates/*.docx + js/templates-data.js
 python3 tools/build-excel-calculator.py         # excel/Kalkulator-Kelayakan.xlsx
 python3 tools/make-samples.py                   # contoh/* + tools/samples-expected.json
+python3 tools/make-ideb-sample.py               # contoh/contoh-ideb-fiktif.pdf
+python3 tools/build-dttot.py <file.xlsx> <tanggal> [url]   # js/dttot-data.js dari EXCEL DTTOT PPATK
 ```
 
 Catatan teknis: browser memblokir Web Worker dan `fetch()` dari `file://`. Karena itu pdf.js berjalan dengan *fake worker*
@@ -153,3 +183,4 @@ di thread utama, sedangkan Tesseract dijalankan dari Blob URL yang berisi worker
 | PizZip | MIT (dual MIT/GPL-3.0, dipakai di bawah MIT) |
 | tesseract.js 5 & tesseract.js-core | Apache-2.0 |
 | Data bahasa Tesseract `ind` (tessdata_best int) | Apache-2.0 |
+| Daftar DTTOT (data bawaan) | Data publik PPATK |

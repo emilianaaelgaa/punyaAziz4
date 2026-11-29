@@ -5,10 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!--
   KEAMANAN: Content-Security-Policy di bawah memblokir SEMUA koneksi jaringan
-  (fetch/XHR/WebSocket/beacon/form). Aplikasi hanya boleh memuat file dari
-  folder ini sendiri. Data nasabah tidak dapat terkirim keluar laptop.
+  (fetch/XHR/WebSocket/beacon). Aplikasi hanya boleh memuat file dari folder ini sendiri.
+  Satu-satunya pengecualian: form pencarian SIPP pengadilan negeri se-Sulawesi Selatan
+  (form-action) yang hanya terkirim saat pengguna menekan tombol "Cari" di tab Pre-screening,
+  berisi kata kunci nama saja, dan dibuka di tab baru seperti mengetik manual di situs SIPP.
 -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file: blob: 'wasm-unsafe-eval'; worker-src blob:; connect-src blob: data:; img-src 'self' file: data: blob:; style-src 'self' file: 'unsafe-inline'; font-src 'self' file: data:; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file: blob: 'wasm-unsafe-eval'; worker-src blob:; connect-src blob: data:; img-src 'self' file: data: blob:; style-src 'self' file: 'unsafe-inline'; font-src 'self' file: data:; form-action https://sipp.pn-makassar.go.id https://sipp.pn-maros.go.id https://sipp.pn-sungguminasa.go.id https://sipp.pn-takalar.go.id https://sipp.pn-pangkajene.go.id https://sipp.pn-barru.go.id https://sipp.pn-parepare.go.id https://sipp.pn-sidrap.go.id https://sipp.pn-pinrang.go.id https://sipp.pn-enrekang.go.id https://sipp.pn-makale.go.id https://sipp.pn-palopo.go.id https://sipp.pn-belopa.go.id https://sipp.pn-masamba.go.id https://sipp.pn-malili.go.id https://sipp.pn-sengkang.go.id https://sipp.pn-watansoppeng.go.id https://sipp.pn-watampone.go.id https://sipp.pn-sinjai.go.id https://sipp.pn-bulukumba.go.id https://sipp.pn-bantaeng.go.id https://sipp.pn-jeneponto.go.id https://sipp.pn-selayar.go.id; base-uri 'none'">
 <title>RM SME Toolkit — Offline</title>
 <link rel="stylesheet" href="assets/app.css">
 </head>
@@ -27,6 +29,8 @@
   <button data-page="calc"><span class="n">4</span>Kalkulator Kelayakan</button>
   <button data-page="legal"><span class="n">5</span>Ekstraksi Legalitas</button>
   <button data-page="analisa"><span class="n">6</span>Analisa Keuangan &amp; Rasio</button>
+  <button data-page="screening"><span class="n">7</span>Pre-screening</button>
+  <button data-page="slik"><span class="n">8</span>Rekap SLIK</button>
   <button data-page="settings">Pengaturan &amp; Backup</button>
 </nav>
 
@@ -55,13 +59,18 @@
       <p class="text-2">Ambil NIB, NPWP, nomor &amp; tanggal akta, notaris, pengurus, dan komposisi saham dari PDF/foto (OCR offline).</p></div>
     <div class="card mod" data-goto="analisa"><div class="n">6</div><h3>Analisa Keuangan &amp; Rasio Kredit</h3>
       <p class="text-2">Baca laporan keuangan (PDF/scan/Excel) otomatis, lalu nilai 25+ rasio kredit (DSCR, DER, ICR, Debt/EBITDA, current ratio, dll.) plus proforma dan LTV setelah fasilitas baru.</p></div>
+    <div class="card mod" data-goto="screening"><div class="n">7</div><h3>Pre-screening</h3>
+      <p class="text-2">Cek nama ke DTTOT PPATK (offline), SIPP 23 pengadilan negeri se-Sulsel (Makassar, Maros, dll.), Direktori Putusan MA, dan NIB di OSS. Hasilnya bisa diekspor sebagai bukti pengecekan.</p></div>
+    <div class="card mod" data-goto="slik"><div class="n">8</div><h3>Rekap SLIK</h3>
+      <p class="text-2">Unggah iDeb SLIK (PDF), lalu dapatkan rekap fasilitas, kolektibilitas 24 bulan, agunan, dan penjamin dalam Excel. Diproses offline dan tidak disimpan.</p></div>
     <div class="card mod" data-goto="settings"><div class="n">⚙</div><h3>Pengaturan &amp; Backup</h3>
       <p class="text-2">Acuan rasio, parameter kalkulator (DSCR, LTV), kata kunci contra, backup/restore data, dan uji isolasi jaringan.</p></div>
   </div>
   <div class="card">
     <h3>Prinsip keamanan yang diterapkan</h3>
     <ul>
-      <li><strong>Tanpa internet:</strong> aplikasi memblokir semua koneksi keluar (Content-Security-Policy). Klik lencana 🔒 di kanan atas untuk mengujinya.</li>
+      <li><strong>Tanpa internet:</strong> aplikasi memblokir semua koneksi keluar (Content-Security-Policy). Klik lencana 🔒 di kanan atas untuk mengujinya.
+        Pengecualiannya hanya tombol pencarian SIPP/OSS/Putusan MA di tab Pre-screening: tombol itu membuka situs resmi di tab baru dengan kata kunci nama, dan hanya saat Anda klik.</li>
       <li><strong>Data lokal:</strong> data tersimpan di penyimpanan browser laptop ini saja. Gunakan menu <em>Pengaturan &amp; Backup</em> untuk ekspor/hapus.</li>
       <li><strong>Hasil wajib direviu:</strong> hasil baca PDF/OCR dan kalkulator adalah alat bantu; verifikasi tetap tanggung jawab RM sesuai ketentuan.</li>
     </ul>
@@ -382,6 +391,87 @@
   </div>
 </section>
 
+<!-- ============================ 7. PRE-SCREENING ============================ -->
+<section class="page" id="page-screening">
+  <div class="page-head">
+    <div>
+      <h2>7 · Pre-screening: DTTOT, SIPP, OSS</h2>
+      <p>Masukkan nama debitur dan pengurus. <strong>DTTOT</strong> dicek langsung secara offline terhadap daftar resmi PPATK.
+        <strong>SIPP</strong> (23 PN se-Sulawesi Selatan), <strong>Direktori Putusan MA</strong>, dan <strong>OSS</strong> dibuka di tab baru
+        dengan kata kunci yang sudah terisi. Bila situs meminta verifikasi "bukan robot", selesaikan sekali lalu klik tombolnya lagi.</p>
+    </div>
+  </div>
+  <div class="grid g2">
+    <div class="card">
+      <h3>Nama yang dicek</h3>
+      <label class="f">Nama debitur / perusahaan<input id="ps-debitur" placeholder="mis. CV Maju Bersama"></label>
+      <label class="f" style="margin-top:8px">Pengurus, pemilik, penjamin <span class="hint">satu nama per baris</span><textarea id="ps-orang" rows="4"></textarea></label>
+      <div class="grid g2" style="margin-top:8px">
+        <label class="f">NIK (opsional) <span class="hint">satu per baris — dicocokkan dengan NIK di DTTOT</span><textarea id="ps-nik" rows="2"></textarea></label>
+        <label class="f">NIB (opsional)<input id="ps-nib" inputmode="numeric" maxlength="20" placeholder="13 digit"></label>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn" id="ps-run">🔎 Periksa</button>
+        <button class="btn secondary sm" id="ps-from-profile">Ambil dari profil debitur (tab 3)</button>
+        <div class="spacer"></div>
+        <button class="btn danger sm" id="ps-clear">Kosongkan</button>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Daftar DTTOT (PPATK)</h3>
+      <div id="ps-dttot-info" class="text-2"></div>
+      <div class="row" style="margin-top:10px">
+        <a class="btn secondary sm" href="https://www.ppatk.go.id/dalam_negeri/read/1400/daftar-terduga-teroris-dan-organisasi-teroris-dttot.html" target="_blank" rel="noopener">Buka halaman DTTOT PPATK ↗</a>
+        <button class="btn secondary sm" id="ps-dttot-import">Impor file EXCEL terbaru</button>
+        <input type="file" id="ps-dttot-file" accept=".xlsx,.xls" class="hidden">
+        <button class="btn ghost sm" id="ps-dttot-reset">Pakai daftar bawaan</button>
+      </div>
+      <p class="small muted" style="margin-top:8px">Cara memperbarui: buka halaman PPATK, klik "EXCEL" pada baris Daftar Terduga Teroris dan Organisasi Teroris, lalu impor file yang terunduh.
+        Pencocokan memakai kemiripan nama dan alias (tahan salah ketik), serta NIK bila diisi. Nama tidak dikirim ke mana pun.</p>
+    </div>
+  </div>
+  <div class="card"><h3>Hasil DTTOT</h3><div id="ps-dttot-result"><p class="muted">Klik "Periksa".</p></div></div>
+  <div class="card">
+    <div class="row"><h3 style="margin:0">SIPP — Pengadilan Negeri se-Sulawesi Selatan</h3><div class="spacer"></div>
+      <button class="btn ghost sm" id="ps-court-default">Makassar &amp; Maros saja</button><button class="btn ghost sm" id="ps-court-all">Pilih semua (23 PN)</button></div>
+    <div id="ps-courts" class="row" style="margin:10px 0;gap:4px 14px"></div>
+    <div id="ps-sipp"></div>
+    <p class="small muted" style="margin-top:8px">Tombol membuka hasil pencarian SIPP di tab baru (seperti tombol "Cari" di situs SIPP). Kata kunci boleh diubah;
+      bentuk usaha (PT/CV) otomatis dibuang agar lebih banyak perkara tertangkap. "Buka semua" membuka beberapa tab sekaligus, jadi izinkan pop-up bila browser memblokir.
+      PN Makassar juga mencakup Pengadilan Niaga (kepailitan/PKPU), Tipikor, dan PHI se-Sulsel.</p>
+  </div>
+  <div class="card"><h3>OSS — Nomor Induk Berusaha</h3><div id="ps-oss"></div></div>
+  <div class="card">
+    <div class="row"><h3 style="margin:0">Catatan hasil &amp; bukti pengecekan</h3><div class="spacer"></div>
+      <button class="btn secondary sm" id="ps-copy">Salin ringkasan</button><button class="btn sm" id="ps-export">Ekspor Excel bukti</button></div>
+    <p class="small muted" style="margin:6px 0 10px">Hasil DTTOT terisi otomatis. Untuk SIPP, Putusan MA, dan OSS, pilih hasilnya setelah melihat tab yang terbuka (mis. "Tidak ditemukan", atau nomor perkara di kolom catatan).</p>
+    <div id="ps-log"></div>
+  </div>
+</section>
+
+<!-- ============================ 8. REKAP SLIK ============================ -->
+<section class="page" id="page-slik">
+  <div class="page-head">
+    <div>
+      <h2>8 · Rekap SLIK (iDeb OJK)</h2>
+      <p>Unggah satu atau beberapa file iDeb (PDF), misalnya debitur dan para pengurus/penjamin. Aplikasi merekap semua fasilitas, kolektibilitas 24 bulan,
+        tunggakan, agunan, dan penjamin ke Excel. <strong>Diproses offline dan tidak disimpan:</strong> data hilang saat halaman ditutup atau dimuat ulang.</p>
+    </div>
+  </div>
+  <div class="card">
+    <div class="drop" id="sl-drop"><strong>Tarik file iDeb (PDF) ke sini</strong> atau klik untuk memilih<br><small>boleh beberapa file sekaligus</small></div>
+    <input type="file" id="sl-file" multiple accept=".pdf" class="hidden">
+    <div id="sl-progress" class="hidden" style="margin-top:10px"><div class="progress"><div></div></div><small class="muted"></small></div>
+    <div class="row" style="margin-top:10px">
+      <button class="btn" id="sl-export">Ekspor Excel rekap</button>
+      <button class="btn secondary sm" id="sl-to-analysis">Kirim estimasi kewajiban ke tab 6</button>
+      <div class="spacer"></div>
+      <button class="btn danger sm" id="sl-clear">Kosongkan</button>
+    </div>
+  </div>
+  <div class="card"><div id="sl-result"></div></div>
+</section>
+
 <!-- ============================ PENGATURAN ============================ -->
 <section class="page" id="page-settings">
   <div class="page-head"><div><h2>Pengaturan &amp; Backup</h2>
@@ -456,6 +546,9 @@
 <script src="js/docgen.js"></script>
 <script src="js/analysis.js"></script>
 <script src="js/calculator.js"></script>
+<script src="js/dttot-data.js"></script>
+<script src="js/screening.js"></script>
+<script src="js/slik.js"></script>
 <script src="js/legal-parser.js"></script>
 <script src="js/legal.js"></script>
 <script src="js/settings.js"></script>
