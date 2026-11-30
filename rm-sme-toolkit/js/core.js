@@ -281,7 +281,30 @@ function readFileAs(file, how) {
     else r.readAsArrayBuffer(file);
   });
 }
-function downloadBlob(blob, filename) {
+/* Versi online (claude.ai) berjalan di bingkai yang melarang unduhan langsung: pakai kapabilitas "downloads". */
+const HOSTED = location.protocol !== 'file:';
+let dlNs;
+function getDownloads() {
+  if (dlNs !== undefined) return Promise.resolve(dlNs);
+  if (!(window.claude && typeof window.claude.use === 'function')) return Promise.resolve(null);
+  return window.claude.use('downloads').then((ns) => (dlNs = ns || null)).catch(() => (dlNs = null));
+}
+async function downloadBlob(blob, filename) {
+  if (HOSTED && window.claude && typeof window.claude.use === 'function') {
+    const ns = await getDownloads();
+    if (ns) {
+      try {
+        await ns.save({ filename, data: blob });
+        toast('File disimpan: ' + filename);
+      } catch (e) {
+        const c = e && e.code;
+        if (c === 'declined') toast('Penyimpanan dibatalkan');
+        else if (c === 'rejected_extension' || c === 'extension_not_enabled') toast('Format file ini hanya bisa diunduh di versi offline (index.html).', 5000);
+        else toast('File tidak bisa disimpan di tampilan ini. Gunakan versi offline. (' + (c || (e && e.message) || 'error') + ')', 5000);
+      }
+      return;
+    }
+  }
   const url = URL.createObjectURL(blob);
   const a = el('a', { href: url, download: filename });
   document.body.appendChild(a);
@@ -323,7 +346,8 @@ function exportXlsx(filename, sheets) {
     if (sh.cols) ws['!cols'] = sh.cols.map((w) => ({ wch: w }));
     XLSX.utils.book_append_sheet(wb, ws, sh.name.slice(0, 31));
   }
-  XLSX.writeFile(wb, filename);
+  const out = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+  downloadBlob(new Blob([out], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), filename);
 }
 function setupDrop(zone, input, onFiles) {
   zone.addEventListener('click', () => input.click());
@@ -348,6 +372,7 @@ function uid() { return Date.now().toString(36) + Math.random().toString(36).sli
 function linesOf(text) { return String(text || '').split(/\r?\n/).map((s) => s.trim()).filter(Boolean); }
 
 Object.assign(App, {
+  HOSTED, getDownloads,
   $, $$, esc, el, toast, modal, confirmBox, store, fmt, fmtRp, fmtPct, fmtX, fmtShort, parseAmount, parseMoney, bindMoneyInputs,
   parseDate, isoDate, todayISO, daysBetween, addDays, fmtDate, fmtDateLong, monthKey, fmtMonth, daysInMonth, dateToUTC,
   MONTHS, MONTH_RE, MONTH_NAMES, readFileAs, downloadBlob, safeFileName, b64ToBytes, bytesToB64, copyText, exportXlsx,

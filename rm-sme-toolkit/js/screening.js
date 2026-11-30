@@ -246,7 +246,16 @@
     const body = el('tbody');
     list.forEach((p) => {
       const kwInput = el('input', { class: 'in-cell', value: keyword(p.nama), style: { minWidth: '160px' } });
-      const btns = courts.map((c) => el('button', {
+      const btns = courts.map((c) => (App.HOSTED ? el('a', {
+        class: 'btn secondary sm', style: { margin: '2px' }, href: c.sipp, target: '_blank', rel: 'noopener', title: 'Menyalin kata kunci lalu membuka halaman pencarian SIPP',
+        onclick: () => {
+          copyText(kwInput.value.trim());
+          const r = logRow('SIPP ' + c.nama, p.nama);
+          r.waktu = now(); r.catatan = 'kata kunci: ' + kwInput.value.trim();
+          if (r.hasil === 'Belum dicek') r.hasil = 'Dibuka — isi hasil';
+          save(); renderLog();
+        },
+      }, c.nama.replace('PN ', '') + ' ↗') : el('button', {
         class: 'btn secondary sm', style: { margin: '2px' }, title: c.ket || c.nama,
         onclick: () => {
           openSipp(c, kwInput.value.trim());
@@ -255,8 +264,8 @@
           if (r.hasil === 'Belum dicek') r.hasil = 'Dibuka — isi hasil';
           save(); renderLog();
         },
-      }, c.nama.replace('PN ', '')));
-      const all = courts.length > 1 ? el('button', {
+      }, c.nama.replace('PN ', ''))));
+      const all = courts.length > 1 && !App.HOSTED ? el('button', {
         class: 'btn sm', style: { margin: '2px' },
         onclick: () => {
           courts.forEach((c, i) => setTimeout(() => {
@@ -273,6 +282,7 @@
     });
     tb.appendChild(body);
     wrap.appendChild(el('div', { class: 'table-wrap', style: { maxHeight: 'none' } }, tb));
+    if (App.HOSTED) wrap.appendChild(el('p', { class: 'small', style: { color: 'var(--warn)', marginTop: '6px' }, text: 'Versi online: tombol menyalin kata kunci lalu membuka halaman pencarian SIPP. Tempel (Ctrl+V) di kotak pencarian lalu klik Cari. Di versi offline, hasil pencarian langsung terbuka.' }));
   }
 
   function renderOss() {
@@ -283,10 +293,9 @@
     const ok = nib.length === 13;
     wrap.append(
       el('div', { class: 'row' }, el('span', { class: 'pill ' + (ok ? 'ok' : 'bad'), text: ok ? '✓ Format NIB valid (13 digit)' : `✗ Format NIB tidak valid (${nib.length} digit, seharusnya 13)` }),
-        el('button', {
-          class: 'btn sm', onclick: async () => {
-            await copyText(nib);
-            window.open('https://oss.go.id/id', '_blank', 'noopener');
+        el('a', {
+          class: 'btn sm', href: 'https://oss.go.id/id', target: '_blank', rel: 'noopener', onclick: () => {
+            copyText(nib);
             const r = logRow('OSS (NIB)', S.nib.trim()); r.waktu = now(); if (r.hasil === 'Belum dicek') r.hasil = 'Dibuka — isi hasil'; save(); renderLog();
           },
         }, 'Salin NIB & buka OSS ↗')),

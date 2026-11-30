@@ -30,6 +30,11 @@ Modul 3 dan 6 memakai profil debitur yang sama, sehingga hasil penilaian rasio o
 4. Untuk mencoba tanpa data nasabah, gunakan tombol **"Coba dengan contoh data fiktif"** atau file di folder `contoh/`
    (semua nama dan angka di sana rekaan).
 
+**Versi online (pratinjau):** aplikasi yang sama juga diterbitkan sebagai halaman di claude.ai (privat, hanya untuk pemiliknya).
+Versi ini praktis untuk mencoba atau membuka di HP. Pemrosesannya tetap di browser, tetapi ekspor kalender .ics, OCR, dan pengisian otomatis
+form SIPP bisa tidak tersedia, dan setiap unduhan meminta konfirmasi. Untuk data nasabah asli, gunakan versi offline ini.
+File versi online dibuat dengan `python3 tools/build-online.py <folder>`.
+
 Browser yang sudah diuji: Chromium/Edge/Chrome versi terbaru. Firefox kemungkinan juga bisa, tetapi belum diuji.
 
 ### Modul 1 — Rekening koran

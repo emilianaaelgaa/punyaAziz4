@@ -120,7 +120,10 @@
       await worker.setParameters({ preserve_interword_spaces: '1' });
       return worker;
     })();
-    ocrWorkerPromise.catch(() => { ocrWorkerPromise = null; });
+    ocrWorkerPromise = ocrWorkerPromise.catch((e) => {
+      ocrWorkerPromise = null;
+      throw new Error(App.HOSTED ? 'OCR tidak tersedia di versi online — gunakan versi offline (index.html).' : (e && e.message) || String(e));
+    });
     return ocrWorkerPromise;
   }
 

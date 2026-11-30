@@ -3,10 +3,12 @@
 (function () {
   const { $, $$, el } = App;
 
+  const HASH = { settings: 'pengaturan' };
   function show(page) {
     $$('#tabs button').forEach((b) => b.classList.toggle('active', b.dataset.page === page));
     $$('section.page').forEach((s) => s.classList.toggle('active', s.id === 'page-' + page));
-    if (location.hash !== '#' + page) history.replaceState(null, '', '#' + page);
+    const h = HASH[page] || page; // "settings" dipakai claude.ai, jadi memakai #pengaturan
+    try { if (location.hash !== '#' + h) history.replaceState(null, '', '#' + h); } catch (e) { /* bingkai online */ }
     window.scrollTo(0, 0);
     if (page === 'rk') App.modules.statement.onShow();
     if (page === 'reminder') App.modules.reminder.render();
@@ -47,7 +49,16 @@
       const ok = await App.modules.settings.netTest();
       App.toast(ok ? 'Uji isolasi jaringan: semua koneksi keluar diblokir ✓' : 'Peringatan: ada koneksi yang tidak terblokir', 4000);
     });
-    const start = (location.hash || '').slice(1);
+    let start = (location.hash || '').slice(1);
+    if (start === 'pengaturan') start = 'settings';
+    App.getDownloads();
+    if (App.HOSTED) {
+      document.querySelector('main').prepend(el('div', { class: 'alert warn' },
+        el('strong', { text: 'Versi online (pratinjau). ' }),
+        'Semua pemrosesan tetap di browser Anda, tetapi untuk data nasabah asli gunakan versi offline (unduh ZIP, buka index.html) sesuai kebijakan keamanan data. ',
+        'Di versi ini: ekspor kalender .ics, OCR, dan pengisian otomatis form SIPP bisa tidak tersedia.'));
+      $('#offline-badge').textContent = '🌐 Versi online · pratinjau';
+    }
     if (start && $('#page-' + start)) show(start);
   }
 
